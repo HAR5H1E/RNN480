@@ -1,0 +1,7 @@
+model,steady,late_stint,recent_event,post_pit,sc_restart
+Naive: previous clean lap,0.343,0.417,0.500,2.154,2.095
+Naive: rolling clean mean (m=5),0.366,0.467,0.784,2.112,2.344
+LSTM,0.437,0.475,0.584,1.116,2.378
+GRU,0.421,0.477,0.585,1.116,2.107
+LSTM without prev-year reference,0.419,0.482,0.556,1.037,2.189
+(number of target laps),8454,3617,6664,521,258

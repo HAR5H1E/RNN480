@@ -1,0 +1,13 @@
+model,val_MAE,val_RMSE,config
+LSTM,0.6132459696007798,1.1824496814635537,"{""k"": 10, ""hidden"": 64, ""layers"": 1, ""dropout"": 0.2, ""lr"": 0.002, ""base"": ""rolling"", ""use_ref"": true}"
+LSTM,0.6225082746076109,1.3340006731180678,"{""k"": 10, ""hidden"": 64, ""layers"": 2, ""dropout"": 0.1, ""lr"": 0.001, ""base"": ""rolling"", ""use_ref"": true}"
+LSTM,0.7355581654180773,1.2519718772536133,"{""k"": 5, ""hidden"": 32, ""layers"": 1, ""dropout"": 0.3, ""lr"": 0.003, ""base"": ""none"", ""use_ref"": true}"
+LSTM,0.6293130529567359,1.206526582459111,"{""k"": 8, ""hidden"": 64, ""layers"": 2, ""dropout"": 0.3, ""lr"": 0.003, ""base"": ""none"", ""use_ref"": true}"
+LSTM,0.5462044701344347,1.2385994392059705,"{""k"": 8, ""hidden"": 128, ""layers"": 1, ""dropout"": 0.3, ""lr"": 0.003, ""base"": ""rolling"", ""use_ref"": true}"
+LSTM,0.536152944585016,1.0035628215572339,"{""k"": 8, ""hidden"": 128, ""layers"": 2, ""dropout"": 0.1, ""lr"": 0.003, ""base"": ""none"", ""use_ref"": true}"
+GRU,0.635262612223293,1.348994641605873,"{""k"": 10, ""hidden"": 64, ""layers"": 1, ""dropout"": 0.2, ""lr"": 0.002, ""base"": ""rolling"", ""use_ref"": true}"
+GRU,0.7180224897367976,1.4777759467991896,"{""k"": 10, ""hidden"": 64, ""layers"": 2, ""dropout"": 0.1, ""lr"": 0.001, ""base"": ""rolling"", ""use_ref"": true}"
+GRU,0.6394749490220173,1.1867363088876752,"{""k"": 5, ""hidden"": 32, ""layers"": 1, ""dropout"": 0.3, ""lr"": 0.003, ""base"": ""none"", ""use_ref"": true}"
+GRU,0.660130206718833,1.1752179256594448,"{""k"": 8, ""hidden"": 64, ""layers"": 2, ""dropout"": 0.3, ""lr"": 0.003, ""base"": ""none"", ""use_ref"": true}"
+GRU,0.5404998621984181,1.2431427107235242,"{""k"": 8, ""hidden"": 128, ""layers"": 1, ""dropout"": 0.3, ""lr"": 0.003, ""base"": ""rolling"", ""use_ref"": true}"
+GRU,0.5183581172546093,1.0870092719249993,"{""k"": 8, ""hidden"": 128, ""layers"": 2, ""dropout"": 0.1, ""lr"": 0.003, ""base"": ""none"", ""use_ref"": true}"
