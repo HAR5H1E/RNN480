@@ -1,6 +1,6 @@
 model,val MAE (s),test MAE (s),test RMSE (s)
-Naive: previous clean lap,0.512,0.482,1.228
-Naive: rolling clean mean (m=5),0.574,0.600,1.427
-LSTM,0.529,0.527 ± 0.012,0.946 ± 0.014
-GRU,0.528,0.516 ± 0.005,0.960 ± 0.029
-LSTM without prev-year reference,0.505,0.507 ± 0.015,0.936 ± 0.038
+Naive: previous clean lap,0.563,0.482,1.228
+Naive: rolling clean mean (m=5),0.660,0.600,1.427
+LSTM,0.612,0.592 ± 0.038,1.390 ± 0.101
+GRU,0.599,0.526 ± 0.017,0.903 ± 0.011
+LSTM without prev-year reference,0.618,0.599 ± 0.028,1.403 ± 0.091

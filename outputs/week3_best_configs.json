@@ -3,10 +3,10 @@
   "kind": "lstm",
   "k": 8,
   "hidden": 128,
-  "layers": 2,
-  "dropout": 0.1,
+  "layers": 1,
+  "dropout": 0.3,
   "lr": 0.003,
-  "base": "none",
+  "base": "rolling",
   "use_ref": true
  },
  "gru": {

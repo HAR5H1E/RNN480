@@ -90,14 +90,20 @@ def status_intervals(rc):
         elif "VIRTUAL SAFETY CAR ENDING" in m:
             stop("6", t)
         elif "SAFETY CAR DEPLOYED" in m:
+            stop("6", t)                     # a full safety car replaces a VSC (no 'VSC ENDING' message is sent)
             start("4", t)
         elif "SAFETY CAR IN THIS LAP" in m:
             stop("4", t)
         elif f == "RED":
+            stop("4", t)                     # a red flag suspends the race, ending any SC / VSC period
+            stop("6", t)
             start("5", t)
-        elif f in ("GREEN", "CLEAR") and s == "TRACK" or "GREEN LIGHT" in m:
+        elif (f in ("GREEN", "CLEAR") and s == "TRACK") or "GREEN LIGHT" in m:
             stop("5", t)
             stop("2", t)
+            if f == "CLEAR":                 # TRACK CLEAR also ends an SC / VSC period that never got an end message
+                stop("4", t)
+                stop("6", t)
         elif f in ("YELLOW", "DOUBLE YELLOW") and s == "TRACK":
             start("2", t)
     for code in list(open_):
@@ -507,6 +513,9 @@ def build_dataset(source, years, raw_dir, proc_dir, force=False, verbose=True):
     if not cleaned:
         raise SystemExit("No races could be loaded.")
     laps = pd.concat(cleaned, ignore_index=True)
+    share = laps.groupby(["year", "round", "event"])[["st_sc", "st_vsc"]].mean()
+    for (y, r_, ev), row in share[(share > 0.35).any(axis=1)].iterrows():
+        print(f"  WARNING {y} R{r_:02d} {ev}: {row.st_sc:.0%} of laps flagged safety car, {row.st_vsc:.0%} virtual SC - check the race-control messages")
     races = (laps.groupby(["year", "round"], sort=True)
              .agg(location=("location", "first"), event=("event", "first"),
                   field_median_s=("field_median_s", "first"), total_laps=("total_laps", "first"))
