@@ -1,11 +1,15 @@
-"""Next-lap linear and ridge baselines for RNN480."""
+"""Next-lap linear and ridge baselines for RNN480.
+
+Split (by race, same as the LSTM/GRU script): train = 2023 + first 2/3 of 2024, validation = last 1/3 of 2024,
+test = 2025. Scored on clean target laps with lap > 10, in seconds.
+"""
 import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, Ridge
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -44,8 +48,7 @@ def score(estimator, rows, features, mask):
     pred = estimator.predict(subset[features]) * subset.median_s.to_numpy()
     actual = subset.target_lap_time_s.to_numpy()
     return dict(n=len(subset), mae_s=mean_absolute_error(actual, pred),
-                rmse_s=np.sqrt(mean_squared_error(actual, pred)),
-                r2=r2_score(actual, pred))
+                rmse_s=np.sqrt(mean_squared_error(actual, pred)))
 
 
 def main():
@@ -54,8 +57,10 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT / 'outputs/linear_ridge_metrics.csv')
     args = parser.parse_args()
     d, features = prepare(pd.read_parquet(args.data))
-    train = d.loc[(d.year <= 2023) & d.target_ok_clean.eq(True)]
-    val = d.loc[d.year == 2024]
+    last = d.groupby('year')['round'].transform('max')
+    is_val = (d.year == 2024) & (d['round'] > last * (1 - 1 / 3))   # last third of the 2024 races
+    train = d.loc[(d.year <= 2024) & ~is_val & d.target_ok_clean.eq(True)]
+    val = d.loc[is_val]
     if train.empty or val.empty:
         raise ValueError('Training or validation season is missing')
     print(f'Train: {len(train)} clean targets | Validation: {len(val)} candidates')
@@ -65,7 +70,6 @@ def main():
         ridge = model(Ridge(alpha=alpha)).fit(train[features], train.target_y_ratio)
         mae = score(ridge, val, features, 'target_ok_clean')['mae_s']
         candidates.append((mae, alpha, ridge))
-        print(f'Ridge alpha={alpha}: validation MAE={mae:.4f}s')
     _, best_alpha, ridge = min(candidates, key=lambda x: x[0])
     print(f'Best alpha: {best_alpha}')
     test = d.loc[d.year == 2025]
@@ -79,8 +83,7 @@ def main():
     output = pd.DataFrame(results)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     output.to_csv(args.output, index=False)
-    print(output.to_string(index=False))
-    print(f'Saved {args.output}')
+    print(output.round(4).to_string(index=False))
 
 
 if __name__ == '__main__':
