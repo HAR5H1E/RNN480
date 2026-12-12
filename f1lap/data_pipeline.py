@@ -16,29 +16,27 @@ from pathlib import Path
 from types import SimpleNamespace
 
 # ---------------------------------------------------------------------------------------
-# SETTINGS - edit here, there is no separate config file
+# SETTINGS 
 # ---------------------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent if HERE.name == "f1lap" else HERE      # data/ goes next to the f1lap folder (or next to this file)
+ROOT = HERE.parent if HERE.name == "f1lap" else HERE      # data/ goes next to the f1lap folder 
 
 C = SimpleNamespace(
     YEARS=[2023, 2024, 2025],      # OpenF1 covers 2023 onwards
-    RAW_DIR=ROOT / "data" / "raw" / "openf1",        # one parquet per downloaded race (lets you resume)
+    RAW_DIR=ROOT / "data" / "raw" / "openf1",        # one parquet per downloaded race
     PROC_DIR=ROOT / "data" / "processed",            # laps.parquet, races.parquet, data_quality.md
-    RATIO_CLEAN=(0.85, 1.30),      # lap/driver-median ratio allowed for a "clean" target lap
-    RATIO_CLIP=(0.80, 2.00),       # clip range for the imputed *input* feature
+    RATIO_CLEAN=(0.85, 1.30),      
+    RATIO_CLIP=(0.80, 2.00),       
     MIN_CLEAN_LAPS_FOR_MEDIAN=5,   # else normalise by the median of all valid laps
-    LAYOUT_TOL=0.06,               # previous-year race must have a field median lap within 6% (same layout)
-    REF_RADIUS=2,                  # reference vector = 2*REF_RADIUS+1 laps around the matched lap
+    LAYOUT_TOL=0.06,               
+    REF_RADIUS=2,                
     REF_MIN_DRIVER_LAPS=10,        # need >= this many clean laps to use the same driver's reference
 )
 
 BASE = "https://api.openf1.org/v1"
 
 
-# ----------------------------------------------------------------------------------------
-# pure conversion (unit-testable without network)
-# ----------------------------------------------------------------------------------------
+
 def status_intervals(rc):
     """race_control rows -> list of (code, start, end) in UTC. Unclosed intervals end at the last message + 2 min."""
     if rc is None or len(rc) == 0 or "date" not in rc:
