@@ -216,8 +216,20 @@ class Prep:
         c = ws.C.copy()
         c[:, 1] = (c[:, 1] - self.nf_mu) / self.nf_sd
         c[:, 2:7] = (c[:, 2:7] - self.mu[0]) / self.sd[0]
+
+    # Ablation 1: Remove previous-year reference
         if not self.cfg["use_ref"]:
-            c[:, REF_IDX] = 0.0                        # ablation: hide the previous-year reference
+            c[:, REF_IDX] = 0.0
+
+    # Ablation 2: Remove direct race-context features
+        if not self.cfg.get("use_race_context", True):
+            X[:, :, 2:] = 0.0
+            c[:, :2] = 0.0
+
+    # Ablation 3: Use only the most recent lap
+        if self.cfg.get("last_lap_only", False):
+            X = X[:, -1:, :]
+
         return X, c
 
     def target(self, ws):
@@ -226,6 +238,10 @@ class Prep:
     def to_ratio(self, out, ws):
         return out.ravel() * self.ys + self.b(ws)
 
+
+# ======================================================================================
+# The network
+# ======================================================================================
 
 # ======================================================================================
 # The network
@@ -251,7 +267,10 @@ def train_nn(train, val, cfg, seed=0, epochs=25, batch=256, patience=4):
     Xt, Ct = prep.inputs(train)
     Xv, Cv = prep.inputs(val)
     tm, vm = train.ok_clean, val.ok_clean & val.eval_mask               # learn from clean laps only
-    model = build_model(cfg, Xt.shape[2], Ct.shape[1])
+    model = build_model(
+    dict(cfg, k=Xt.shape[1]),
+    Xt.shape[2],
+    Ct.shape[1])
     model.fit([Xt[tm], Ct[tm]], prep.target(train)[tm], validation_data=([Xv[vm], Cv[vm]], prep.target(val)[vm]),
               epochs=epochs, batch_size=batch, verbose=0, callbacks=[
                   keras.callbacks.EarlyStopping(patience=patience, restore_best_weights=True),
@@ -318,8 +337,23 @@ def main():
 
     # ---- 2. final models: several seeds, scored on test (first time test is touched)
     log("=== final models (test season scored now, after all choices are fixed) ===")
-    finals = [("LSTM", best["lstm"][1]), ("GRU", best["gru"][1]),
-              ("LSTM without prev-year reference", dict(best["lstm"][1], use_ref=False))]
+    finals = [
+    ("LSTM", best["lstm"][1]),
+
+    ("GRU", best["gru"][1]),
+
+    ("LSTM without prev-year reference",
+     dict(best["lstm"][1], use_ref=False)),
+
+    ("GRU without prev-year reference",
+     dict(best["gru"][1], use_ref=False)),
+
+    ("GRU without race context",
+     dict(best["gru"][1], use_race_context=False)),
+
+    ("GRU single lap",
+     dict(best["gru"][1], last_lap_only=True))
+    ]
     results = {}
     for name, cfg in finals:
         tests, vals = [], []

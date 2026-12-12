@@ -31,10 +31,18 @@ plt.rcParams.update({
     "text.color": INK, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK,
     "axes.edgecolor": BASELINE, "axes.linewidth": 0.8, "figure.facecolor": "white", "axes.facecolor": "white"})
 
-NICE = {"Naive: previous clean lap": "Naive: previous clean lap",
-        "Naive: rolling clean mean (m=5)": "Naive: rolling clean mean",
-        "LSTM": "LSTM", "GRU": "GRU", "LSTM without prev-year reference": "LSTM, no previous-year ref.",
-        "Ridge": "Ridge", "Linear": "Linear regression"}
+NICE = {
+    "Naive: previous clean lap": "Naive: previous clean lap",
+    "Naive: rolling clean mean (m=5)": "Naive: rolling clean mean",
+    "LSTM": "LSTM",
+    "GRU": "GRU",
+    "LSTM without prev-year reference": "LSTM, no reference",
+    "GRU without prev-year reference": "GRU, no reference",
+    "GRU without race context": "GRU, no race context",
+    "GRU single lap": "GRU, single lap",
+    "Ridge": "Ridge",
+    "Linear": "Linear regression"
+}
 
 
 def split_pm(x):
