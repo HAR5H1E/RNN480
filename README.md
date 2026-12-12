@@ -1,6 +1,6 @@
 # RNN480 — Forecasting Next-Lap Times in Formula 1
 
-**Caden Kim, Harsh Kaul** · University of Arizona, CSC 480
+**Caden Kim, Harshvardhan Kaul** · University of Arizona, CSC 480
 
 This project compares simple baselines, linear and ridge regression, and recurrent neural networks
 (LSTM, GRU) for predicting a Formula 1 driver's **next lap time**. It uses 77,792 laps from 70 races in
