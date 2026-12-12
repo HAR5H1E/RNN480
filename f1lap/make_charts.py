@@ -31,18 +31,12 @@ plt.rcParams.update({
     "text.color": INK, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK,
     "axes.edgecolor": BASELINE, "axes.linewidth": 0.8, "figure.facecolor": "white", "axes.facecolor": "white"})
 
-NICE = {
-    "Naive: previous clean lap": "Naive: previous clean lap",
-    "Naive: rolling clean mean (m=5)": "Naive: rolling clean mean",
-    "LSTM": "LSTM",
-    "GRU": "GRU",
-    "LSTM without prev-year reference": "LSTM, no reference",
-    "GRU without prev-year reference": "GRU, no reference",
-    "GRU without race context": "GRU, no race context",
-    "GRU single lap": "GRU, single lap",
-    "Ridge": "Ridge",
-    "Linear": "Linear regression"
-}
+NICE = {"Naive: previous clean lap": "Naive: previous clean lap",
+        "Naive: rolling clean mean (m=5)": "Naive: rolling clean mean",
+        "LSTM": "LSTM", "GRU": "GRU", "LSTM without prev-year reference": "LSTM, no reference",
+        "GRU without prev-year reference": "GRU, no reference", "GRU without race context": "GRU, no race context",
+        "GRU single lap": "GRU, single lap",
+        "Ridge": "Ridge", "Linear": "Linear regression"}
 
 
 def split_pm(x):
@@ -73,7 +67,7 @@ def style(ax):
 
 
 def fig_overall(df, out, n_laps):
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.4), sharey=True)
     y = np.arange(len(df))[::-1]
     for ax, col, std, title in ((axes[0], "test_MAE", "MAE_std", "Average error (MAE)"),
                                 (axes[1], "test_RMSE", "RMSE_std", "Large-error penalty (RMSE)")):
@@ -89,7 +83,7 @@ def fig_overall(df, out, n_laps):
     axes[0].set_yticks(y); axes[0].set_yticklabels(df.model, fontsize=10)
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in GROUP_COLOR.values()]
     fig.legend(handles, GROUP_COLOR.keys(), loc="lower center", ncol=3, frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, -0.01))
-    fig.suptitle("Simple persistence wins on average error; the GRU wins on large errors", x=0.01, ha="left", fontsize=14, fontweight="bold", y=0.99)
+    fig.suptitle("Persistence has the lowest error; the GRU variants are the best neural models", x=0.01, ha="left", fontsize=14, fontweight="bold", y=0.99)
     fig.text(0.01, 0.915, f"Next-lap time forecast error, 2025 test season, {n_laps:,} clean laps. Bars: error; thin lines: ±1 std over 3 training seeds "
              "(naive and linear models are deterministic).", fontsize=9.5, color=INK2, ha="left")
     fig.tight_layout(rect=(0, 0.06, 1, 0.9))
@@ -104,8 +98,9 @@ def fig_situation(d, out):
     s = pd.read_csv(d / "week3_by_situation.csv").set_index("model")
     n = s.loc["(number of target laps)"]
     ref = s.loc["Naive: previous clean lap"].astype(float)
-    models = ["Naive: rolling clean mean (m=5)", "LSTM", "LSTM without prev-year reference", "GRU"]
-    fig, axes = plt.subplots(1, 5, figsize=(14, 4.4), sharey=True, sharex=True)
+    models = ["Naive: rolling clean mean (m=5)", "LSTM", "LSTM without prev-year reference", "GRU", "GRU without prev-year reference",
+              "GRU without race context", "GRU single lap"]
+    fig, axes = plt.subplots(1, 5, figsize=(14, 5.6), sharey=True, sharex=True)
     y = np.arange(len(models))[::-1]
     xmin, xmax = -1.55, 0.75
     for ax, (key, label) in zip(axes, SITUATIONS):
@@ -119,7 +114,7 @@ def fig_situation(d, out):
         ax.set_xticks([-1.5, -1, -0.5, 0, 0.5]); ax.tick_params(axis="x", labelsize=8.5)
     axes[0].set_yticks(y); axes[0].set_yticklabels([NICE[m] for m in models], fontsize=10)
     fig.supxlabel("Change in average error vs. the 'previous clean lap' baseline, seconds   (← better        worse →)", fontsize=9.5, color=INK2, y=0.02)
-    fig.suptitle("The networks only beat persistence right after pit stops (and, for the GRU, after safety-car restarts)",
+    fig.suptitle("The neural models beat persistence only right after pit stops",
                  x=0.01, ha="left", fontsize=14, fontweight="bold", y=0.99)
     fig.text(0.01, 0.905, "Test season 2025. Blue = lower error than the baseline in that situation, red = higher. Panel titles give the number of target laps "
              "and the baseline's own error.", fontsize=9.5, color=INK2, ha="left")
