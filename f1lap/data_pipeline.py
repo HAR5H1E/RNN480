@@ -1,34 +1,8 @@
 """WEEK 1 - data pipeline (single file, OpenF1 source built in).
 
-OpenF1 lap tables -> one clean row per (year, round, driver, lap) with
-  * documented flags (pit in/out, SC, VSC, red, yellow, lap 1, inserted-missing)
-  * lap time normalised by the driver's median clean lap of that race   (y_ratio / lt_norm)
-  * tyre compound one-hot, tyre age, lap fraction (fuel proxy)
-  * a "reference" vector from the previous race at the same circuit, aligned by
-    lap fraction + tyre age + compound (not lap number alone)
-  * target-eligibility masks (ok_clean = primary evaluation set, ok_all = every timed lap)
-
 Run:   python3 data_pipeline.py                     (OpenF1, 2023-2025)
        python3 data_pipeline.py --years 2024 2025   (fewer seasons)
        (needs: pip install requests pandas numpy pyarrow; no other project files)
-
-OpenF1 source notes
-Returns, for one race, a table shaped like FastF1's `session.laps` so the rest of the pipeline is unchanged.
-
-Endpoints used (all filtered by session_key):
-  sessions (year, session_name=Race)  laps  drivers  stints  pit  race_control
-
-How FastF1 columns are rebuilt
-  LapTime      <- laps.lap_duration (seconds; null when OpenF1 has no time, e.g. often lap 1)
-  PitOutTime   <- laps.is_pit_out_lap
-  PitInTime    <- pit.lap_number, plus the lap before any out-lap after lap 2 (backup when /pit is incomplete)
-  Compound     <- stints (lap_start..lap_end)
-  TyreLife     <- stints.tyre_age_at_start + (lap - lap_start + 1)      (laps on the tyre, including this one)
-  TrackStatus  <- race_control messages turned into time intervals, then matched to each lap's
-                  [date_start, next date_start) window:  '4' safety car, '6' virtual SC, '5' red flag, '2' track-wide yellow
-                  (FastF1 stored this per lap natively; OpenF1 does not, so this is a reconstruction.)
-Rate limiting: one request every OPENF1_MIN_INTERVAL seconds (default 2.2) and retries on 429/5xx.
-Optional env var OPENF1_TOKEN adds a bearer token if you have an OpenF1 account.
 """
 import argparse
 import os

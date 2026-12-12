@@ -4,5 +4,5 @@ numpy>=1.26
 pyarrow
 scikit-learn
 lightgbm
-tensorflow>=2.16   # Keras 3; use tensorflow-cpu if you have no GPU
+tensorflow>=2.16 
 matplotlib

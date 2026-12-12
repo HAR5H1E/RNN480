@@ -3,16 +3,6 @@
     pip install tensorflow keras pandas numpy pyarrow
     python3 week3_lstm_gru.py --quick      # ~5 min, checks everything runs
     python3 week3_lstm_gru.py              # full run (default: 6 settings per network, 25 epochs, 3 seeds)
-
-What it does
-  1. random-searches LSTM and GRU settings, scoring each on the VALIDATION races only
-  2. retrains the best LSTM and best GRU with 3 seeds, plus an LSTM with the previous-year reference switched off
-  3. scores the TEST season (2025) once and saves tables to outputs/
-
-TO COMPARE FAIRLY WITH OTHER MODELS (e.g. a teammate's ridge / linear), they must use the SAME:
-  * split by race: train = 2023 + first 2/3 of 2024, val = last 1/3 of 2024, test = 2025   (assign_split below)
-  * target: next lap's y_ratio (lap time / driver's median clean lap), scored in seconds
-  * scored rows: 'clean' target laps (ok_clean) with lap number > 10   (evaluate below, K_MAX = 10)
 """
 import argparse
 import json
@@ -29,15 +19,12 @@ import tensorflow as tf                        # noqa: E402
 from keras import layers                       # noqa: E402
 from numpy.lib.stride_tricks import sliding_window_view   # noqa: E402
 
-# ---------------------------------------------------------------------------------------
-# SETTINGS - edit here
-# ---------------------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent if HERE.name == "f1lap" else HERE
 LAPS_FILE = ROOT / "data" / "processed" / "laps.parquet"
 OUT_DIR = ROOT / "outputs"
 VAL_YEAR, VAL_FRACTION, TEST_YEAR = 2024, 1 / 3, 2025
-K_MAX = 10          # every model is scored only on target laps > K_MAX so all window sizes see the same rows
+K_MAX = 10          
 
 
 def assign_split(laps):
@@ -243,16 +230,14 @@ class Prep:
 # The network
 # ======================================================================================
 
-# ======================================================================================
-# The network
-# ======================================================================================
+
 def build_model(cfg, n_feat, n_ctx):
     seq, ctx = keras.Input((cfg["k"], n_feat)), keras.Input((n_ctx,))
-    Rnn = layers.LSTM if cfg["kind"] == "lstm" else layers.GRU          # the ONLY difference between the two models
+    Rnn = layers.LSTM if cfg["kind"] == "lstm" else layers.GRU          
     x = seq
     for i in range(cfg["layers"]):
         x = Rnn(cfg["hidden"], return_sequences=i < cfg["layers"] - 1, dropout=cfg["dropout"])(x)
-    c = layers.Dense(16, activation="relu")(ctx)                        # context branch (next-lap info + last year's reference)
+    c = layers.Dense(16, activation="relu")(ctx)                        
     h = layers.Concatenate()([x, c])
     h = layers.Dense(cfg["hidden"], activation="relu")(h)
     h = layers.Dropout(cfg["dropout"])(h)
